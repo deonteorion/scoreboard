@@ -7,252 +7,333 @@
 <title>Basketball Scoreboard Overlay</title>
 
 <style>
-  :root {
-    --home-color: #006BB6;
-    --away-color: #C8102E;
-    --center-color: #111318;
-    --text-color: #FFFFFF;
-    --muted-color: #A7AFBC;
-  }
+:root {
+  --home-color: #006BB6;
+  --away-color: #C8102E;
 
-  * {
-    box-sizing: border-box;
-  }
+  --dark: #17191D;
+  --light: #EEEEEE;
+  --text: #FFFFFF;
+}
 
-  html, body {
-    margin: 0;
-    padding: 0;
-    background: transparent;
-  }
+* {
+  box-sizing: border-box;
+}
 
+html, body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+body {
+  padding: 12px;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text);
+}
+
+/* Main scoreboard */
+
+.scorebug {
+  display: grid;
+  grid-template-columns: 150px 34px minmax(130px, 1fr) 100px;
+  grid-template-rows: 76px 76px;
+
+  width: 540px;
+  max-width: 100%;
+
+  overflow: hidden;
+  border: 2px solid #343840;
+  border-radius: 7px;
+
+  background: var(--dark);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .4);
+}
+
+/* Clock and quarter */
+
+.game-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-weight: 900;
+  text-align: center;
+}
+
+.game-clock {
+  grid-column: 1;
+  grid-row: 1;
+
+  background: #191B20;
+
+  font-family: "Courier New", monospace;
+  font-size: 39px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -2px;
+}
+
+.game-period {
+  grid-column: 1;
+  grid-row: 2;
+
+  background: var(--light);
+  color: #17191D;
+
+  font-size: 29px;
+  letter-spacing: -1px;
+}
+
+/* HOME / AWAY indicator */
+
+.side-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.home-label {
+  grid-column: 2;
+  grid-row: 1;
+
+  background: #FACC15;
+  color: #171717;
+}
+
+.away-label {
+  grid-column: 2;
+  grid-row: 2;
+
+  background: #50545C;
+  color: #FFFFFF;
+}
+
+/* Team panels */
+
+.team {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+
+  min-width: 0;
+  padding: 8px 12px;
+
+  overflow: hidden;
+}
+
+.team.home {
+  grid-column: 3;
+  grid-row: 1;
+
+  background: var(--home-color);
+}
+
+.team.away {
+  grid-column: 3;
+  grid-row: 2;
+
+  background: var(--away-color);
+}
+
+/* Team logo */
+
+.team-logo {
+  display: none;
+
+  width: 43px;
+  height: 43px;
+
+  flex-shrink: 0;
+
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+/* Team name */
+
+.team-name {
+  min-width: 0;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* Score panels */
+
+.team-score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+
+  font-size: 42px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+
+  color: #FFFFFF;
+  background: rgba(0, 0, 0, .16);
+}
+
+.home-score {
+  grid-column: 4;
+  grid-row: 1;
+}
+
+.away-score {
+  grid-column: 4;
+  grid-row: 2;
+}
+
+/* Error message */
+
+#error {
+  margin-top: 5px;
+  color: #FCA5A5;
+  font: 12px Arial, sans-serif;
+}
+
+/* Responsive layout */
+
+@media (max-width: 600px) {
   body {
-    padding: 12px;
-    font-family: Arial, Helvetica, sans-serif;
-    color: var(--text-color);
+    padding: 4px;
   }
 
   .scorebug {
-    display: inline-flex;
-    align-items: stretch;
-    max-width: 100%;
-    overflow: hidden;
-    border: 2px solid #343840;
-    border-radius: 9px;
-    background: var(--center-color);
-    box-shadow: 0 5px 18px rgba(0, 0, 0, .4);
+    grid-template-columns:
+      minmax(75px, 28%)
+      26px
+      minmax(65px, 1fr)
+      minmax(55px, 20%);
+
+    grid-template-rows: 60px 60px;
   }
 
-  /* Team panels */
-  .team {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    min-width: 230px;
-    padding: 10px 16px;
-    overflow: hidden;
-    background: var(--team-dark);
-    border-top: 2px solid var(--team-color);
-    border-bottom: 2px solid var(--team-color);
+  .game-clock {
+    font-size: clamp(19px, 7vw, 29px);
+    letter-spacing: -1px;
   }
 
-  .team.home {
-    --team-color: var(--home-color);
-    --team-dark: color-mix(in srgb, var(--team-color) 25%, #080B12);
-    border-left: 4px solid var(--team-color);
-  }
-
-  .team.away {
-    --team-color: var(--away-color);
-    --team-dark: color-mix(in srgb, var(--team-color) 25%, #080B12);
-    border-right: 4px solid var(--team-color);
-    flex-direction: row-reverse;
-  }
-
-  /* Subtle team-color accent */
-  .team::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      115deg,
-      color-mix(in srgb, var(--team-color) 22%, transparent),
-      transparent 65%
-    );
-    pointer-events: none;
-  }
-
-  .team-content,
-  .team-score {
-    position: relative;
-    z-index: 1;
-    background: color-mix(in srgb, var(--team-color) 13%, #080A10);
-    border: 1px solid color-mix(
-      in srgb, var(--team-color) 30%, #20232B
-    );
-    border-radius: 4px;
-  }
-
-  .team-content {
-    min-width: 100px;
-    padding: 7px 10px;
-    flex: 1;
+  .game-period {
+    font-size: clamp(18px, 6vw, 23px);
   }
 
   .side-label {
-    margin-bottom: 4px;
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    color: color-mix(in srgb, var(--team-color) 55%, white);
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+
+  .team {
+    gap: 6px;
+    padding: 5px;
+  }
+
+  .team-logo {
+    width: 30px;
+    height: 30px;
   }
 
   .team-name {
-    max-width: 155px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 17px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    text-transform: uppercase;
+    font-size: clamp(12px, 4vw, 19px);
+    letter-spacing: 0;
   }
 
   .team-score {
-    min-width: 65px;
-    padding: 7px 8px;
-    text-align: center;
-    font-size: 35px;
-    line-height: 1.1;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-    color: #FFFFFF;
+    font-size: clamp(23px, 8vw, 32px);
   }
-
-  /* Center game information */
-  .match-info {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    min-width: 112px;
-    padding: 8px 12px;
-    background: linear-gradient(180deg, #191B21, #0D0F13);
-    border-left: 1px solid #353840;
-    border-right: 1px solid #353840;
-  }
-
-  .clock {
-    font-family: "Courier New", monospace;
-    font-size: 26px;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .period {
-    font-size: 14px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    color: #E1E5ED;
-  }
-
-  .clock-status {
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    color: #8C95A3;
-  }
-
-  .clock-status.live {
-    color: #53D68A;
-  }
-
-  .clock.paused {
-    color: #FACC15;
-  }
-
-  #error {
-    margin-top: 5px;
-    color: #FCA5A5;
-    font: 12px Arial, sans-serif;
-  }
-
-  @media (max-width: 600px) {
-    body {
-      padding: 4px;
-    }
-
-    .team {
-      min-width: 0;
-      gap: 6px;
-      padding: 6px;
-    }
-
-    .team-content {
-      min-width: 0;
-      padding: 5px;
-    }
-
-    .team-name {
-      max-width: 75px;
-      font-size: 12px;
-    }
-
-    .team-score {
-      min-width: 38px;
-      padding: 6px 3px;
-      font-size: 25px;
-    }
-
-    .match-info {
-      min-width: 76px;
-      padding: 5px;
-    }
-
-    .clock {
-      font-size: 19px;
-    }
-  }
+}
 </style>
 </head>
 
 <body>
+
 <div class="scorebug">
 
+  <!-- Game clock -->
+  <div class="game-info game-clock" id="clock">
+    10:00
+  </div>
+
+  <!-- Quarter -->
+  <div class="game-info game-period" id="period">
+    Q1
+  </div>
+
+  <!-- HOME label -->
+  <div class="side-label home-label">
+    HOME
+  </div>
+
+  <!-- AWAY label -->
+  <div class="side-label away-label">
+    AWAY
+  </div>
+
+  <!-- HOME team -->
   <div class="team home">
-    <div class="team-content">
-      <div class="side-label">HOME</div>
-      <div class="team-name" id="homeName">HOME</div>
+
+    <img
+      class="team-logo"
+      id="homeLogo"
+      alt=""
+    >
+
+    <div class="team-name" id="homeName">
+      HOME
     </div>
-    <div class="team-score" id="homeScore">0</div>
+
   </div>
 
-  <div class="match-info">
-    <div class="period" id="period">Q1</div>
-    <div class="clock" id="clock">10:00</div>
-    <div class="clock-status" id="clockStatus">PAUSED</div>
+  <div class="team-score home-score" id="homeScore">
+    0
   </div>
 
+  <!-- AWAY team -->
   <div class="team away">
-    <div class="team-content">
-      <div class="side-label">AWAY</div>
-      <div class="team-name" id="awayName">AWAY</div>
+
+    <img
+      class="team-logo"
+      id="awayLogo"
+      alt=""
+    >
+
+    <div class="team-name" id="awayName">
+      AWAY
     </div>
-    <div class="team-score" id="awayScore">0</div>
+
+  </div>
+
+  <div class="team-score away-score" id="awayScore">
+    0
   </div>
 
 </div>
 
 <div id="error"></div>
 
+<!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
 <script>
+
 const firebaseConfig = {
-  apiKey: "AIzaSyDNAXQxJHaPygvWc2RvU0ING1OZ7Eya8",
+  apiKey: "AIzaSyDNAXQxJHaPygvWc2RvU0ING1O7Z EYA8",
   authDomain: "basketball-scoreboard-aac31.firebaseapp.com",
   databaseURL: "https://basketball-scoreboard-aac31-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "basketball-scoreboard-aac31",
@@ -262,6 +343,7 @@ const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
+
 const db = firebase.database();
 
 let clockState = {
@@ -270,19 +352,30 @@ let clockState = {
   startedAt: null
 };
 
+/* Clock calculation */
+
 function getRemaining() {
   const base = Math.max(
-    0, Number(clockState.remainingMs) || 0
+    0,
+    Number(clockState.remainingMs) || 0
   );
 
-  if (!clockState.running || clockState.startedAt == null) {
+  if (
+    !clockState.running ||
+    clockState.startedAt == null
+  ) {
     return base;
   }
 
   return Math.max(
-    0, base - (Date.now() - Number(clockState.startedAt))
+    0,
+    base - (
+      Date.now() - Number(clockState.startedAt)
+    )
   );
 }
+
+/* Clock formatting */
 
 function formatTime(ms) {
   const total = Math.ceil(ms / 1000);
@@ -291,8 +384,9 @@ function formatTime(ms) {
     String(total % 60).padStart(2, "0");
 }
 
+/* Team colors */
+
 function setTeamColor(variable, color, fallback) {
-  // Accept standard six-digit hex colors only.
   const validColor =
     typeof color === "string" &&
     /^#[0-9a-fA-F]{6}$/.test(color);
@@ -303,9 +397,32 @@ function setTeamColor(variable, color, fallback) {
   );
 }
 
+/* Optional team logos */
+
+function setTeamLogo(elementId, url) {
+  const logo = document.getElementById(elementId);
+
+  if (
+    typeof url === "string" &&
+    /^https?:\/\//i.test(url)
+  ) {
+    logo.src = url;
+    logo.style.display = "block";
+  } else {
+    logo.removeAttribute("src");
+    logo.style.display = "none";
+  }
+}
+
+/* Firebase synchronization */
+
 db.ref("scoreboard").on("value", snapshot => {
+
   const data = snapshot.val();
+
   if (!data) return;
+
+  // HOME team
 
   document.getElementById("homeName").textContent =
     data.homeName || "HOME";
@@ -313,66 +430,97 @@ db.ref("scoreboard").on("value", snapshot => {
   document.getElementById("homeScore").textContent =
     data.homeScore ?? 0;
 
+  // AWAY team
+
   document.getElementById("awayName").textContent =
     data.awayName || "AWAY";
 
   document.getElementById("awayScore").textContent =
     data.awayScore ?? 0;
 
+  // Optional logos
+
+  setTeamLogo("homeLogo", data.homeLogo);
+  setTeamLogo("awayLogo", data.awayLogo);
+
+  // Game period
+
   document.getElementById("period").textContent =
     data.period || "Q1";
 
-  // Optional Firebase fields: homeColor and awayColor.
-  setTeamColor("--home-color", data.homeColor, "#006BB6");
-  setTeamColor("--away-color", data.awayColor, "#C8102E");
+  // Team colors
 
-  if (data.clock && typeof data.clock === "object") {
+  setTeamColor(
+    "--home-color",
+    data.homeColor,
+    "#006BB6"
+  );
+
+  setTeamColor(
+    "--away-color",
+    data.awayColor,
+    "#C8102E"
+  );
+
+  // Clock synchronization
+
+  if (
+    data.clock &&
+    typeof data.clock === "object"
+  ) {
+
     clockState = {
       remainingMs: Number(data.clock.remainingMs) || 0,
       running: data.clock.running === true,
       startedAt: data.clock.startedAt ?? null
     };
+
   } else if (typeof data.clock === "string") {
+
     const parts = data.clock.split(":").map(Number);
 
-    if (parts.length === 2 && parts.every(Number.isFinite)) {
+    if (
+      parts.length === 2 &&
+      parts.every(Number.isFinite)
+    ) {
+
       clockState = {
         remainingMs: Math.max(
-          0, (parts[0] * 60 + parts[1]) * 1000
+          0,
+          (parts[0] * 60 + parts[1]) * 1000
         ),
         running: false,
         startedAt: null
       };
+
     }
   }
 
   document.getElementById("error").textContent = "";
+
 }, error => {
+
   document.getElementById("error").textContent =
     "Firebase error: " + error.message;
+
 });
 
+/* Clock rendering */
+
 function renderClock() {
+
   const ms = getRemaining();
-  const running = clockState.running && ms > 0;
 
   document.getElementById("clock").textContent =
     formatTime(ms);
 
-  document.getElementById("clockStatus").textContent =
-    running ? "LIVE" : "PAUSED";
-
-  document.getElementById("clockStatus").classList.toggle(
-    "live", running
-  );
-
-  document.getElementById("clock").classList.toggle(
-    "paused", !running
-  );
 }
 
 setInterval(renderClock, 50);
+
 renderClock();
+
 </script>
+
 </body>
 </html>
